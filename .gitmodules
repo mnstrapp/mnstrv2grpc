@@ -1,0 +1,6 @@
+[submodule "proto"]
+	path = proto
+	url = git@github.com:mnstrapp/mnstrv2proto.git
+[submodule "migrations"]
+	path = migrations
+	url = git@github.com:mnstrapp/migrations
