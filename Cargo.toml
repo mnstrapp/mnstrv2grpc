@@ -17,6 +17,7 @@ time = { version = "0.3.44", features = ["formatting", "parsing", "serde"] }
 tokio = { version = "1.48.0", features = ["full"] }
 tonic = "0.14.2"
 tonic-prost = "0.14.2"
+tonic-reflection = "0.14.3"
 uuid = { version = "1.18.1", features = ["v4"] }
 
 [build-dependencies]
