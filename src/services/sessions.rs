@@ -3,7 +3,7 @@ use crate::{
     proto::{
         ForgotPasswordRequest, ForgotPasswordResponse, LoginRequest, LoginResponse, LogoutRequest,
         LogoutResponse, RegisterRequest, RegisterResponse, ResetPasswordRequest,
-        ResetPasswordResponse, VerifyEmailRequest, VerifyEmailResponse,
+        ResetPasswordResponse, VerifyEmailRequest, VerifyEmailResponse, VerifyPhoneRequest, VerifyPhoneResponse,
         session_service_server::SessionService,
     },
     utils::{
@@ -268,5 +268,43 @@ impl SessionService for SessionServiceImpl {
         }
 
         Ok(Response::new(VerifyEmailResponse { success: true }))
+    }
+
+    async fn verify_phone(
+        &self,
+        _request: Request<VerifyPhoneRequest>,
+    ) -> Result<Response<VerifyPhoneResponse>, Status> {
+        let request = _request.into_inner();
+        let code = request.code;
+        if code.clone().is_empty() {
+            return Err(Status::invalid_argument("Code is required"));
+        }
+
+        let mut user = match User::find_one_by(
+            vec![("phone_verification_code", code.clone().into())],
+            false,
+        )
+        .await
+        {
+            Ok(user) => user,
+            Err(e) => {
+                println!(
+                    "[SessionServiceImpl::verify_phone] Failed to get user: {:?}",
+                    e
+                );
+                return Err(Status::not_found("Unable to verify phone"));
+            }
+        };
+
+        user.phone_verified = true;
+        user.phone_verification_code = None;
+        if let Some(error) = user.update().await {
+            println!(
+                "[SessionServiceImpl::verify_phone] Failed to update user: {:?}",
+                error
+            );
+            return Err(Status::internal(error.to_string()));
+        }
+        Ok(Response::new(VerifyPhoneResponse { success: true }))
     }
 }
